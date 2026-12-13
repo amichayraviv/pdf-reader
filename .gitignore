@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+desktop.ini
+.claude/
+Resume Claude Chat.bat

@@ -1,0 +1,1468 @@
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #202124;
+  --toolbar-bg: #2b2c2f;
+  --toolbar-border: #3c3d40;
+  --text: #e8eaed;
+  --text-dim: #9aa0a6;
+  --accent: #d44e47;
+  --accent-contrast: #ffffff;
+  --btn-hover: #3c4043;
+  --page-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- שורת כותרת מותאמת (מבנה זהה לעורך הטקסט) ---------- */
+
+:root {
+  --titlebar-bg: #1a1b1e;
+  --titlebar-fg: #e8eaed;
+  --titlebar-dim: #9aa0a6;
+  --titlebar-hover: #2a2b33;
+}
+
+#titlebar {
+  position: relative;
+  flex: 0 0 auto;
+  height: 48px;
+  background: var(--titlebar-bg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* כפתורי החלון של Windows מכסים את הקצה הפיזי — שומרים להם מקום */
+  padding-inline: 12px;
+  padding-left: 150px;
+  -webkit-app-region: drag;   /* אזור גרירת החלון */
+  user-select: none;
+  box-sizing: border-box;
+  z-index: 120;
+}
+
+#titlebar-menus {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+  z-index: 1;
+}
+
+#titlebar .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--titlebar-fg);
+  cursor: pointer;
+}
+#titlebar .icon-btn svg { width: 17px; height: 17px; display: block; margin: 0; }
+#titlebar .icon-btn:hover:not(:disabled) { background: var(--titlebar-hover); }
+#titlebar .icon-btn:disabled { opacity: 0.35; cursor: default; }
+#titlebar .icon-btn.open { background: var(--titlebar-hover); }
+
+#titlebar .sep {
+  width: 1px;
+  height: 20px;
+  background: var(--titlebar-hover);
+  margin: 0 4px;
+  flex: 0 0 auto;
+}
+
+/* שם הקובץ — ממורכז במרכז אמיתי של השורה, ללא תלות ברוחב התפריטים */
+#titlebar-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12.5px;
+  color: var(--titlebar-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46%;
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+
+/* ---------- תפריטים נפתחים משורת הכותרת ---------- */
+
+.titlebar-menu {
+  position: fixed;
+  min-width: 230px;
+  z-index: 210;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  user-select: none;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 1px 0;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: right;
+}
+.menu-item:hover:not(:disabled) { background: var(--btn-hover); }
+.menu-item:disabled { opacity: 0.4; cursor: default; }
+.menu-item > svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--text-dim); }
+.menu-item > span:first-of-type { margin-inline-end: auto; }
+.menu-item.current { color: var(--accent); font-weight: 600; }
+.menu-item.current > svg { color: var(--accent); }
+
+.menu-hint {
+  font-size: 11px;
+  opacity: 0.55;
+  direction: ltr;
+  white-space: nowrap;
+}
+
+.menu-sep {
+  height: 1px;
+  background: var(--toolbar-border);
+  margin: 4px 6px;
+}
+
+/* ---------- toolbar ---------- */
+
+#toolbar {
+  position: relative;
+  z-index: 100; /* כדי שתפריטים נפתחים מהסרגל יצוירו מעל התוכן */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--toolbar-border);
+  user-select: none;
+}
+
+.tb-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* אשכול אמצעי — שורת החיפוש ממורכזת אמיתית ביחס לכל הסרגל */
+.tb-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+#toolbar button svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+#toolbar button:hover:not(:disabled) { background: var(--btn-hover); }
+#toolbar button:disabled { opacity: 0.35; cursor: default; }
+
+/* חיפוש מתקפל: בחלון צר מוצג רק אייקון, ולחיצה פותחת שורת חיפוש מתחת לסרגל */
+#btn-search-toggle { display: none; }
+
+@media (max-width: 980px) {
+  #btn-search-toggle { display: inline-flex; }
+  .tb-search { display: none; }
+  body.search-open .tb-search {
+    display: flex;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 8px;
+    gap: 6px;
+    align-items: center;
+    padding: 7px 10px;
+    background: var(--toolbar-bg);
+    border: 1px solid var(--toolbar-border);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    z-index: 101;
+  }
+  body.search-open .tb-search #search-input { width: 150px; }
+  body.search-open #btn-search-toggle { background: var(--btn-hover); }
+}
+
+#toolbar input, #toolbar select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 13px;
+  outline: none;
+}
+
+/* בורר זום מותאם — כפתור + תפריט נפתח מודרני */
+#zoom-dd { position: relative; }
+
+#toolbar #zoom-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 96px;
+  padding: 6px 12px;
+  background: var(--bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+#toolbar #zoom-dd-btn:hover:not(:disabled) { background: var(--btn-hover); }
+
+.dd-arrow {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.15s ease;
+}
+
+/* חץ מופנה מעלה כשהתפריט פתוח */
+#zoom-dd.open .dd-arrow { transform: rotate(180deg); }
+
+#zoom-dd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  z-index: 150;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+#zoom-dd-menu.hidden { display: none; }
+
+.dd-item {
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dd-item:hover { background: var(--btn-hover); }
+
+.dd-item.selected {
+  background: rgba(138, 180, 248, 0.18);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#toolbar select:focus { border-color: var(--accent); }
+
+/* זוג חצים צמודים (ניווט עמודים / חיפוש / זום) — כפתורים ריבועיים */
+.nav-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+#toolbar .nav-arrows button {
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.nav-arrows.hidden { display: none; }
+
+/* מסגרת אחת שתוחמת את מספר העמוד הנוכחי ואת סך העמודים — שני המספרים זהים בגודל ובמרווח */
+.num-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.num-box:focus-within { border-color: var(--accent); }
+
+#toolbar #page-input,
+#page-count {
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 15px;
+  height: 15px;
+}
+
+#toolbar #page-input {
+  width: 2ch; /* מותאם דינמית למספר הספרות */
+  text-align: center;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+
+#page-count { text-align: center; }
+.num-sep { color: var(--text-dim); line-height: 15px; }
+#page-count { color: var(--text-dim); font-size: 13px; white-space: nowrap; }
+
+#search-input { width: 130px; }
+#search-count { color: var(--text-dim); font-size: 12px; min-width: 48px; text-align: center; }
+#search-count:empty { display: none; } /* לא שומר מקום כשאין תוצאות — ההגדרות נשארות צמודות */
+
+/* ---------- layout ---------- */
+
+#toolbar, #tabbar { flex: none; }
+
+#content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- פס כרטיסיות ---------- */
+
+#tabbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 4px 6px 0;
+  background: #1a1b1e;
+  border-bottom: 1px solid var(--toolbar-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  user-select: none;
+}
+
+#tabbar.hidden { display: none; }
+
+/* כרטיסיות דקות — באותו סגנון כמו בעורך הטקסט */
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  min-width: 90px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 7px 7px 0 0;
+  background: #2b2c2f;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  cursor: pointer;
+  border: 1px solid var(--toolbar-border);
+  border-bottom: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tab:hover { background: var(--btn-hover); color: var(--text); }
+
+
+.tab.active {
+  background: #3a3d42;
+  color: var(--text);
+  font-weight: 600;
+  border-color: #55585e;
+}
+
+/* פס הדגשה כחול בראש הכרטיסייה הפעילה */
+.tab.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+.tab-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: ltr;
+  text-align: right;
+  line-height: 18px; /* יישור אנכי עקבי של שם הכרטיסייה */
+}
+
+.tab-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.65;
+  /* מזיזים את כל הכפתור (מסגרת + X ביחד, נשאר סימטרי) 1.2px למטה —
+     לפי מדדי הגופן, מרכז המסה הוויזואלי של הטקסט (עברית ואנגלית כאחד)
+     יושב מעט מתחת למרכז הכפתור; transform מאפשר תת-פיקסל מדויק */
+  transform: translateY(1.2px);
+}
+
+.tab-close svg { display: block; }
+
+.tab-close:hover { background: #55585e; color: var(--text); opacity: 1; }
+
+/* ---------- תפריט הגדרות ---------- */
+
+
+
+
+
+
+#sidebar {
+  width: 170px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: #26272a;
+  border-inline-end: 1px solid var(--toolbar-border);
+  padding: 10px;
+}
+
+#sidebar.hidden { display: none; }
+
+.thumb {
+  margin: 0 auto 12px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.thumb canvas, .thumb .thumb-placeholder {
+  display: block;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  border: 2px solid transparent;
+}
+
+.thumb.current canvas, .thumb.current .thumb-placeholder { border-color: var(--accent); }
+
+.thumb .thumb-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+#viewer {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  outline: none;
+  direction: ltr; /* scrollbar and pages behave like a standard reader */
+}
+
+/* ---------- welcome ---------- */
+
+#welcome {
+  max-width: 460px;
+  margin: 60px auto;
+  text-align: center;
+  direction: rtl;
+  padding: 0 20px;
+}
+
+.welcome-icon svg {
+  width: 72px;
+  height: 72px;
+  color: var(--text);
+}
+#welcome h1 { margin: 8px 0 4px; font-weight: 600; }
+#welcome p { color: var(--text-dim); margin: 4px 0 20px; }
+#welcome .hint { font-size: 13px; margin-top: 14px; }
+
+#btn-welcome-open {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#btn-welcome-open:hover { filter: brightness(1.1); }
+
+#recent-list { margin-top: 28px; text-align: right; }
+
+#recent-list h3 {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 400;
+  border-bottom: 1px solid var(--toolbar-border);
+  padding-bottom: 6px;
+}
+
+.recent-item {
+  display: block;
+  width: 100%;
+  text-align: right;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  padding: 7px 4px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-item:hover { background: var(--btn-hover); }
+.recent-item .recent-path {
+  color: var(--text-dim);
+  font-size: 11px;
+  display: block;
+  direction: ltr;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- pages ---------- */
+
+.pages { padding: 14px 0; }
+.pages.hidden, #welcome.hidden { display: none; }
+
+.page {
+  /* משתני קנה-מידה שכללי שכבת הטקסט של pdf.js תלויים בהם */
+  --user-unit: 1;
+  --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
+
+  position: relative;
+  margin: 0 auto 14px;
+  background: #fff;
+  box-shadow: var(--page-shadow);
+  direction: ltr;
+}
+
+.page canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.page .loading-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #bbb;
+  font-size: 22px;
+}
+
+/* ---------- text layer (pdf.js) ---------- */
+
+/* שכבת הטקסט — לפי pdf_viewer.css הרשמי של pdf.js v6:
+   הגודל והמתיחה של כל מקטע נשלטים במשתני CSS שהספרייה קובעת,
+   והכללים כאן חובה כדי שהטקסט יתיישר עם הציור על הקנבס */
+.textLayer {
+  color-scheme: only light;
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 2;
+
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent { display: contents; }
+
+
+/* עזר הבחירה של pdf.js — מקל על גרירת סימון טקסט */
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: -1;
+  cursor: default;
+  user-select: none;
+}
+.textLayer.selecting .endOfContent { top: 0; }
+
+.textLayer ::selection {
+  background: rgba(30, 100, 255, 0.35);
+  color: transparent;
+}
+
+/* שכבת הדגשת תוצאות חיפוש — מלבנים מצוירים בין הקנבס לשכבת הטקסט */
+.highlightLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.highlightLayer .hl {
+  position: absolute;
+  background: rgba(255, 200, 0, 0.45);
+  border-radius: 2px;
+}
+
+.highlightLayer .hl.current { background: rgba(255, 120, 0, 0.55); }
+
+
+/* שכבת סימון אחידה — במקום ::selection שיוצר כתמים בחפיפות */
+.selLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.selLayer .sel {
+  position: absolute;
+  background: rgba(80, 130, 230, 0.35);
+  border-radius: 2px;
+}
+/* הסימון של הדפדפן מוסתר — מציירים אותו בעצמנו */
+.textLayer ::selection { background: transparent; }
+
+.context-menu { min-width: 200px; }
+
+
+/* ---------- התראת עדכון ---------- */
+#update-banner {
+  position: fixed;
+  bottom: 22px; left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  z-index: 140;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.55);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#update-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#update-banner .ub-icon { display: flex; color: var(--accent); }
+#update-banner .ub-icon svg { width: 17px; height: 17px; }
+#update-banner .ub-text { margin-inline-end: 4px; }
+#update-banner .ub-btn {
+  background: transparent;
+  border: 1px solid var(--toolbar-border);
+  color: var(--text);
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+#update-banner .ub-btn:hover { background: rgba(255,255,255,0.07); }
+#update-banner .ub-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+#update-banner .ub-primary:hover { filter: brightness(1.1); }
+
+/* ---------- password modal ---------- */
+
+#password-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+#password-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 10px;
+  padding: 22px 26px;
+  width: 340px;
+  text-align: center;
+}
+
+.modal h2 { margin: 0 0 8px; font-size: 17px; }
+.modal p { color: var(--text-dim); font-size: 13px; min-height: 16px; margin: 0 0 12px; }
+
+.modal input {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.modal input:focus { border-color: var(--accent); }
+
+.modal-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.modal-buttons button {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 22px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#password-ok { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+#password-cancel { background: var(--btn-hover); color: var(--text); }
+
+/* ---------- print output ---------- */
+
+/* המיכל קיים רק בזמן הדפסה — מוסתר לחלוטין על המסך */
+#print-container { display: none; }
+
+@media print {
+  /* מסתירים את כל הממשק ומדפיסים רק את עמודי המסמך */
+  body > *:not(#print-container) { display: none !important; }
+  html, body {
+    display: block !important;
+    margin: 0 !important; padding: 0 !important;
+    background: #fff !important; overflow: visible !important;
+    height: auto !important;
+  }
+  #print-container { display: block !important; }
+  .print-page {
+    page-break-after: always; break-after: page;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100vh; overflow: hidden;
+  }
+  .print-page:last-child { page-break-after: auto; break-after: auto; }
+  .print-page img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+}
+
+@page { size: auto; margin: 0; }
+
+/* ---------- print modal ---------- */
+
+#print-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 140;
+}
+#print-overlay.hidden { display: none; }
+.print-modal { width: 360px; max-width: 92vw; text-align: right; }
+.print-modal h2 { text-align: center; }
+.print-range { display: flex; flex-direction: column; gap: 9px; }
+.print-range label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--text); cursor: pointer;
+}
+.print-range input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+#print-custom {
+  width: 100%;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--toolbar-border); border-radius: 6px;
+  padding: 8px; font-size: 13px; outline: none;
+}
+#print-custom:focus { border-color: var(--accent); }
+#print-msg { color: var(--accent); font-size: 12.5px; min-height: 16px; margin: 10px 0 0; text-align: center; }
+#print-ok { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+#print-ok:disabled { opacity: 0.6; cursor: default; }
+#print-cancel { background: var(--btn-hover); color: var(--text); }
+
+/* ---------- Google Drive modal ---------- */
+
+
+#gdrive-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 140;
+}
+#gdrive-overlay.hidden { display: none; }
+.gdrive-modal { width: 430px; max-width: 92vw; text-align: right; }
+.gdrive-modal h2 { text-align: center; }
+#gdrive-status-line { color: var(--text-dim); font-size: 13px; margin: 0 0 12px; text-align: center; }
+.gdrive-help { color: var(--text-dim); font-size: 12.5px; line-height: 1.55; margin: 0 0 12px; }
+.gdrive-help a { color: var(--accent); }
+#gdrive-setup.hidden { display: none; }
+.gdrive-modal input {
+  width: 100%; background: var(--bg); color: var(--text);
+  border: 1px solid var(--toolbar-border); border-radius: 6px;
+  padding: 9px; font-size: 13px; outline: none; margin-bottom: 8px;
+}
+.gdrive-modal input:focus { border-color: var(--accent); }
+#gdrive-connect, #gdrive-disconnect { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+#gdrive-connect.hidden, #gdrive-disconnect.hidden { display: none; }
+#gdrive-close { background: var(--btn-hover); color: var(--text); }
+
+/* ---------- drag & drop ---------- */
+
+#drop-hint {
+  position: fixed;
+  inset: 10px;
+  border: 3px dashed var(--accent);
+  border-radius: 14px;
+  background: rgba(138, 180, 248, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: var(--accent);
+  pointer-events: none;
+  z-index: 90;
+}
+
+#drop-hint.hidden { display: none; }
+
+/* ---------- scrollbars ---------- */
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #4a4d51; border-radius: 6px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #5f6368; }
+
+/* ---------- edit toolbar ---------- */
+
+#edit-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 4px 10px;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--toolbar-border);
+  user-select: none;
+  z-index: 99;
+}
+
+#edit-toolbar.hidden { display: none; }
+
+.et-group { display: flex; align-items: center; gap: 4px; }
+.et-spacer { flex: 1; }
+.et-sep { width: 1px; align-self: stretch; margin: 6px 4px; background: var(--toolbar-border); }
+
+.et-tool {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  cursor: pointer;
+  line-height: 1;
+}
+.et-tool svg { width: 18px; height: 18px; display: block; }
+.et-tool:hover { background: var(--btn-hover); }
+.et-tool.active { background: var(--accent); color: var(--accent-contrast); }
+
+.et-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  padding: 7px;
+  cursor: pointer;
+}
+.et-icon svg { width: 17px; height: 17px; display: block; }
+.et-icon:hover:not(:disabled) { background: var(--btn-hover); }
+.et-icon:disabled { opacity: 0.35; cursor: default; }
+
+.et-btn {
+  background: var(--btn-hover);
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.et-btn:hover { filter: brightness(1.15); }
+#et-save { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+
+/* אפשרויות כלי (צבע/עובי/גופן) */
+#et-options { gap: 10px; min-height: 28px; }
+#et-options label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-dim); }
+#et-options input[type="color"] {
+  width: 26px; height: 26px; padding: 0;
+  background: none; border: 1px solid var(--toolbar-border);
+  border-radius: 5px; cursor: pointer;
+}
+#et-options input[type="range"] { width: 90px; }
+/* dropdown מותאם: תיבה סגורה (צ'יפ) */
+#et-options .dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #3a3b40;
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+#et-options .dd:hover { background-color: #45474d; }
+#et-options .dd.open { background-color: #45474d; box-shadow: 0 0 0 2px var(--accent); }
+.dd-label { flex: 1; text-align: right; white-space: nowrap; }
+.dd-chev { display: inline-flex; color: var(--text-dim); }
+.dd-chev svg { width: 13px; height: 13px; display: block; }
+
+/* dropdown מותאם: הרשימה הנפתחת */
+.dd-menu {
+  position: fixed;
+  z-index: 210;
+  background: #2b2c2f;
+  border: 1px solid #3c3d40;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  padding: 5px;
+  max-height: 300px;
+  overflow-y: auto;
+  user-select: none;
+}
+.dd-opt {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: right;
+  transition: background-color 0.1s;
+}
+.dd-opt:hover { background: #3a3b40; }
+.dd-opt.selected { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+
+.export-menu { min-width: 190px; z-index: 130; }
+
+/* תפריט שיתוף */
+.share-menu { min-width: 170px; z-index: 130; }
+.share-opt { display: flex; align-items: center; gap: 10px; }
+.share-ic { display: inline-flex; color: var(--text-dim); }
+.share-ic svg { width: 17px; height: 17px; display: block; }
+.share-opt:hover .share-ic { color: var(--text); }
+
+#et-options .cp-swatch { width: 28px; height: 28px; border-radius: 8px; }
+#et-options .et-swatch {
+  width: 22px; height: 22px; border-radius: 5px;
+  border: 2px solid transparent; cursor: pointer;
+}
+#et-options .et-swatch.active { border-color: var(--text); }
+
+
+/* ---------- גרירת כרטיסיות ותלישה לחלון נפרד ---------- */
+
+body.dragging-tab { cursor: grabbing; user-select: none; }
+
+.tab.dragging {
+  cursor: grabbing;
+  transition: none;          /* עוקבת אחרי העכבר ללא השהיה */
+  z-index: 5;
+  opacity: 0.92;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* "תלישה" — הכרטיסייה מרחפת מתחת לסמן לפני פתיחתה בחלון נפרד */
+.tab.dragging.tear-off {
+  border-radius: 8px;
+  background: #3a3b40;
+  color: var(--text);
+  opacity: 0.95;
+  transform: scale(1.04);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+#tear-hint {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.96);
+  padding: 11px 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+#tear-hint.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* ---------- custom color picker ---------- */
+
+.cp-swatch {
+  width: 26px; height: 26px;
+  padding: 0;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 7px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(0,0,0,0.15);
+  transition: transform 0.1s, box-shadow 0.15s;
+}
+.cp-swatch:hover { transform: scale(1.08); }
+.cp-swatch.open { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; }
+
+.cp-pop {
+  position: fixed;
+  z-index: 200;
+  width: 220px;
+  padding: 12px;
+  background: #2b2c2f;
+  border: 1px solid #3c3d40;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+  user-select: none;
+}
+
+.cp-sv {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+.cp-sv-white, .cp-sv-black { position: absolute; inset: 0; }
+.cp-sv-white { background: linear-gradient(to right, #fff, rgba(255,255,255,0)); }
+.cp-sv-black { background: linear-gradient(to top, #000, rgba(0,0,0,0)); }
+.cp-sv-thumb {
+  position: absolute;
+  width: 14px; height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.cp-hue {
+  position: relative;
+  height: 12px;
+  margin-top: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: none;
+  background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+}
+.cp-hue-thumb {
+  position: absolute; top: 50%;
+  width: 16px; height: 16px;
+  background: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.cp-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.cp-preview {
+  width: 30px; height: 30px; border-radius: 7px; flex: none;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.cp-hex {
+  flex: 1; min-width: 0;
+  background: #202124; color: #e8eaed;
+  border: 1px solid #3c3d40; border-radius: 7px;
+  padding: 7px 9px; font-size: 13px; font-family: "Segoe UI", monospace;
+  outline: none; text-transform: uppercase;
+}
+.cp-hex:focus { border-color: var(--accent); }
+
+.cp-presets {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.cp-preset {
+  width: 100%; aspect-ratio: 1;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s;
+}
+.cp-preset:hover { transform: scale(1.12); border-color: rgba(255,255,255,0.5); }
+
+/* ---------- annotation layer ---------- */
+
+.annot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;            /* מעל הקנבס והטקסט של pdf.js */
+  pointer-events: none;  /* מופעל רק במצב עריכה */
+}
+.edit-mode .annot-layer { pointer-events: auto; }
+
+/* קנבס ציור (עט/מרקר) */
+.annot-draw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.edit-mode.tool-pen .annot-draw,
+.edit-mode.tool-marker .annot-draw { pointer-events: auto; } /* הסמן מוגדר דינמית ב-JS כנקודה בגודל הנבחר */
+
+/* בזמן ציור — האובייקטים לא חוסמים את הקנבס */
+.edit-mode.tool-pen .annot-obj,
+.edit-mode.tool-marker .annot-obj { pointer-events: none; }
+
+.edit-mode.tool-text .annot-layer { cursor: text; }
+.edit-mode.tool-signature .annot-layer { cursor: copy; }
+
+/* אובייקטים (טקסט / חתימה / תמונה) */
+.annot-obj {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+.annot-obj.selected { outline: 1.5px solid var(--accent); }
+.edit-mode.tool-select .annot-obj { cursor: move; }
+
+.annot-text {
+  min-width: 24px;
+  padding: 2px 4px;
+  outline: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.25;
+  overflow: hidden;
+}
+.annot-text:empty::before { content: attr(data-ph); color: var(--text-dim); }
+.annot-text:focus { cursor: text; }   /* סמן טקסט רק במצב עריכה פעיל */
+
+.annot-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.annot-obj.annot-image, .annot-obj.annot-sign { touch-action: none; }
+
+/* ידית שינוי גודל */
+.annot-handle {
+  position: absolute;
+  width: 12px; height: 12px;
+  right: -7px; bottom: -7px;
+  background: var(--accent);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: nwse-resize;
+  display: none;
+}
+.annot-obj.selected .annot-handle { display: block; }
+
+/* כפתור מחיקה מהיר על אובייקט נבחר */
+.annot-del {
+  position: absolute;
+  top: -8px; left: -8px;
+  width: 17px; height: 17px;
+  padding: 0;
+  background: var(--accent);
+  color: #fff;
+  border: 1.5px solid var(--toolbar-bg);
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.annot-del svg { display: block; width: 8px; height: 8px; }
+.annot-obj.selected .annot-del { display: inline-flex; }
+
+/* ---------- signature designer ---------- */
+
+#signature-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 120;
+}
+#signature-overlay.hidden { display: none; }
+
+.sig-modal {
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  width: 580px;
+  max-width: 92vw;
+}
+.sig-modal h2 { margin: 0 0 14px; font-size: 18px; text-align: center; }
+
+.sig-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.sig-tab {
+  background: var(--bg); color: var(--text-dim);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 7px; padding: 7px 18px; font-size: 13px; cursor: pointer;
+}
+.sig-tab.active { background: var(--accent); color: var(--accent-contrast); border-color: transparent; font-weight: 600; }
+
+.sig-pane.hidden { display: none; }
+
+#sig-canvas {
+  width: 100%;
+  height: 200px;
+  background: #fff;
+  border: 1px solid var(--toolbar-border);
+  border-radius: 8px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sig-row { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.sig-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-dim); }
+.sig-row input[type="color"] { width: 30px; height: 30px; padding: 0; border: 1px solid var(--toolbar-border); border-radius: 6px; background: none; cursor: pointer; }
+
+#sig-type-input {
+  width: 100%;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 8px; padding: 12px; font-size: 16px; outline: none;
+}
+#sig-type-input:focus { border-color: var(--accent); }
+
+#sig-font-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.sig-font-opt {
+  background: #fff;
+  color: #111;
+  border: 2px solid var(--toolbar-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 26px;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  min-height: 52px;
+  display: flex; align-items: center; justify-content: center;
+}
+.sig-font-opt.active { border-color: var(--accent); }
+.sig-font-opt:empty::before { content: 'שם'; color: #bbb; }
+
+#sig-choose-image {
+  display: block; margin: 8px auto;
+}
+#sig-image-preview {
+  margin-top: 12px;
+  min-height: 140px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 8px; border: 1px solid var(--toolbar-border);
+}
+#sig-image-preview img { max-width: 100%; max-height: 180px; }
+#sig-image-preview:empty::before { content: 'לא נבחרה תמונה'; color: #bbb; font-size: 13px; }
+
+.sig-secondary {
+  background: var(--btn-hover); color: var(--text);
+  border: none; border-radius: 6px; padding: 7px 16px; font-size: 13px; cursor: pointer;
+}
+#sig-place { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+#sig-place.hidden { display: none; }
+#sig-cancel { background: var(--btn-hover); color: var(--text); }
+
+/* שורת "שמור חתימה לשימוש חוזר" */
+#sig-save-row {
+  display: flex; justify-content: center;
+  margin-top: 14px;
+}
+#sig-save-row.hidden { display: none; }
+#sig-save-btn { font-size: 13px; }
+
+/* גלריית חתימות שמורות */
+#sig-saved-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.sig-saved-item {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--toolbar-border);
+  border-radius: 7px;
+  height: 58px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.sig-saved-item:hover { border-color: var(--accent); }
+.sig-saved-item img { max-width: 88%; max-height: 46px; object-fit: contain; }
+.sig-saved-del {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 17px; height: 17px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  border: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1; cursor: pointer;
+  opacity: 0; transition: opacity 0.15s;
+}
+.sig-saved-item:hover .sig-saved-del { opacity: 1; }
+.sig-saved-hint {
+  grid-column: 1 / -1;
+  font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 2px;
+}
+#sig-saved-empty {
+  color: var(--text-dim); font-size: 13px; text-align: center;
+  padding: 30px 10px;
+}
+#sig-saved-empty.hidden { display: none; }
+
+/* חתימה שנצמדת לסמן עד למיקום על הדף */
+.sig-ghost {
+  position: fixed;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0.9;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+}
+.sig-ghost img { display: block; width: 100%; height: 100%; object-fit: contain; }
+body.placing-sig, body.placing-sig * { cursor: copy !important; }
+
+/* מחוון שמירה */
+#edit-toast {
+  position: fixed;
+  bottom: 22px; left: 50%; transform: translateX(-50%);
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 130;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#edit-toast.show { opacity: 1; }
